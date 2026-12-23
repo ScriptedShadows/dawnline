@@ -1,5 +1,5 @@
 /* Keeps the planner on the device so it opens with no connection. A new version is fetched quietly and used the next time it opens. */
-const V = 'dawnline-def4c996bd81';
+const V = 'dawnline-80258ed4d9e1';
 const FILES = ['./', 'app.bin', 'manifest.webmanifest', 'front.png', 'logo.png', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
