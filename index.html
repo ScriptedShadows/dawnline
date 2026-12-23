@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';img-src 'self' data: blob:;font-src data:;connect-src 'self' data: blob:;manifest-src 'self';worker-src 'self';media-src data: blob:;form-action 'self';base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';img-src 'self' data: blob:;font-src data:;connect-src 'self' data: blob: https://api.github.com;manifest-src 'self';worker-src 'self';media-src data: blob:;form-action 'self';base-uri 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ef3a1f">
@@ -45,7 +45,7 @@ button:focus-visible{background:#ffd400}button:disabled{opacity:.6}
 <input id="p" type="password" autocomplete="current-password" required autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="n">
 <button id="b">Open</button>
 <p class="err" id="e" role="alert"></p>
-<p class="note" id="n">You only type this once on each device. Your plans stay on the device.</p>
+<p class="note" id="n">You only type this once on each device. Your plans stay locked without it.</p>
 </form>
 <noscript>Dawnline needs JavaScript to run.</noscript>
 </main>
