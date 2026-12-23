@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';img-src 'self' data: blob:;font-src data:;connect-src 'self' data: blob:;manifest-src 'self';worker-src 'self';media-src data: blob:;form-action 'self';base-uri 'none'">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ef3a1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dawnline">
+<title>Dawnline</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;color:#15110f;font:500 16px/1.4 "Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;background:#ef3a1f}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle,rgba(21,17,15,.13) 1.1px,transparent 1.4px) 0 0/7px 7px,repeating-conic-gradient(from 4deg at 50% 38%,#ef3a1f 0 8deg,#ff6a3d 8deg 16deg)}
+body::after{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#15110f}
+main{min-height:100vh;min-height:100dvh;display:grid;align-content:center;justify-items:center;gap:0;padding:calc(env(safe-area-inset-top,0px) + 20px) 14px calc(env(safe-area-inset-bottom,0px) + 20px)}
+.front{display:block;width:min(620px,98%);height:auto;margin-bottom:clamp(-26px,-3vw,-12px);position:relative;filter:drop-shadow(0 10px 9px rgba(25,8,3,.45))}
+form{position:relative;isolation:isolate;width:min(430px,100%);padding:44px 30px 34px;filter:drop-shadow(0 12px 13px rgba(25,8,3,.42))}
+form::before{content:"";position:absolute;inset:0;z-index:-1;background:#fff;clip-path:polygon(0 1.4%,6% 0,13% 1.8%,22% .5%,31% 2%,42% .4%,53% 1.7%,64% .3%,76% 1.9%,88% .6%,100% 1.5%,99.2% 14%,100% 29%,98.9% 43%,99.8% 58%,99% 73%,100% 88%,99.1% 98.6%,90% 100%,79% 98.4%,68% 99.7%,57% 98.2%,45% 99.8%,33% 98.5%,21% 100%,10% 98.3%,.6% 99.5%,1.1% 84%,0 70%,1% 55%,.2% 39%,1.2% 22%)}
+h1{margin:0 0 14px}h1 img{display:block;height:44px;width:auto}
+label{display:block;font-weight:700;margin-bottom:5px}
+input{width:100%;height:52px;border:3px solid #15110f;border-radius:0;background:#fff;padding:0 12px;font:500 18px/1 "Helvetica Neue",Arial,sans-serif;color:#15110f;-webkit-appearance:none;appearance:none}
+input:focus{outline:none;background:#fbffe0;box-shadow:0 0 0 3px #d6f52b}
+button{display:block;width:100%;height:54px;margin-top:12px;border:0;background:#d6f52b;color:#15110f;font:800 condensed 25px/54px "Futura","Futura-CondensedExtraBold","Arial Narrow",sans-serif;clip-path:polygon(0 4%,100% 0,99.200% 100%,.8% 95%);cursor:pointer}
+button:focus-visible{background:#ffd400}button:disabled{opacity:.6}
+.err{margin:10px 0 0;font-weight:700;color:#c1230b;min-height:0}.err:empty{display:none}
+.note{margin:14px 0 0;color:#5d5550;font-size:15px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<img class="front" src="front.png" alt="2027" width="1190" height="415">
+<form id="f" hidden>
+<h1><img src="logo.png" alt="Dawnline"></h1>
+<input type="text" name="username" value="dawnline" autocomplete="username" hidden>
+<label for="p">Password</label>
+<input id="p" type="password" autocomplete="current-password" required autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="n">
+<button id="b">Open</button>
+<p class="err" id="e" role="alert"></p>
+<p class="note" id="n">You only type this once on each device. Your plans stay on the device.</p>
+</form>
+<noscript>Dawnline needs JavaScript to run.</noscript>
+</main>
+<script>
+(() => {
+'use strict';
+const C = {"salt":"ngadll5VGq7GZUPkl5N1Ew==","iter":600000};
+const $ = id => document.getElementById(id), bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+/* the unlocked key is kept in this browser as something that can be used but not read out */
+const kv = (mode, act) => new Promise((yes, no) => {
+  const q = indexedDB.open('dawnline-lock', 1);
+  q.onupgradeneeded = () => q.result.createObjectStore('k');
+  q.onerror = () => no(q.error);
+  q.onsuccess = () => { try { const t = q.result.transaction('k', mode), g = act(t.objectStore('k')); t.oncomplete = () => { yes(g.result); q.result.close() }; t.onerror = t.onabort = () => no(t.error) } catch (e) { no(e) } };
+  setTimeout(() => no(Error('slow')), 2500); /* remembering is a convenience: never let it hold the planner shut */
+});
+let bin;
+const load = () => bin || (bin = fetch('app.bin').then(r => { if (!r.ok) throw Error('load'); return r.arrayBuffer() }).catch(e => { bin = null; throw Error('load') }));
+const derive = async pw => crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(C.salt), iterations: C.iter },
+  await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.normalize('NFKC').trim()), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+async function unlock(key) {
+  const d = await load(), t = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(d, 0, 12) }, key, new Uint8Array(d, 12));
+  return new Response(new Blob([t]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+}
+function run(html) {
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  document.open(); document.write(html); document.close();
+}
+function lock(msg) { $('f').hidden = false; $('e').textContent = msg || ''; if (matchMedia('(pointer: fine)').matches) $('p').focus() }
+$('f').onsubmit = async ev => {
+  ev.preventDefault(); const b = $('b'); b.disabled = true; b.textContent = 'Opening'; $('e').textContent = '';
+  try {
+    const key = await derive($('p').value), html = await unlock(key);
+    await kv('readwrite', s => s.put(key, C.salt)).catch(() => {});
+    run(html);
+  } catch (e) {
+    b.disabled = false; b.textContent = 'Open';
+    $('e').textContent = e.message === 'load' ? 'The planner could not be downloaded. Check your connection and try again.' : 'That password doesn’t open it. Check it and try again.';
+    $('p').select();
+  }
+};
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+(async () => {
+  if (!window.crypto || !crypto.subtle || !window.DecompressionStream) return lock('This browser is too old to open the planner. Update it and try again.');
+  const key = await kv('readonly', s => s.get(C.salt)).catch(() => null);
+  if (!key) return lock();
+  try { run(await unlock(key)) } catch (e) { lock(e.message === 'load' ? 'The planner could not be downloaded. Check your connection and try again.' : 'The password has changed. Type the new one.') }
+})();
+})();
+</script>
+</body>
+</html>
